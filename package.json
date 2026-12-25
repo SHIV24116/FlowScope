@@ -1,0 +1,36 @@
+{
+  "name": "flowscope",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A visual workflow development platform with failure simulation, execution snapshots and replay-based debugging.",
+  "scripts": {
+    "build:packages": "tsc -b",
+    "clean:packages": "tsc -b --clean",
+    "watch:packages": "tsc -b --watch",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "pnpm format:check && pnpm lint && pnpm build:packages"
+  },
+  "keywords": [],
+  "author": "Shivendra Singh",
+  "license": "UNLICENSED",
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.30.1",
+      "onFail": "download"
+    }
+  },
+  "packageManager": "pnpm@12.30.1",
+  "type": "module",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0"
+  }
+}
