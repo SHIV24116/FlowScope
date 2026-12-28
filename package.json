@@ -11,7 +11,10 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "pnpm format:check && pnpm lint && pnpm build:packages"
+    "check": "pnpm format:check && pnpm lint && pnpm build:packages && pnpm test",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:engine": "vitest run packages/engine"
   },
   "keywords": [],
   "author": "Shivendra Singh",
@@ -31,6 +34,7 @@
     "eslint-config-prettier": "^10.2.0",
     "prettier": "^3.10.3",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.77.0"
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^4.1.12"
   }
 }
