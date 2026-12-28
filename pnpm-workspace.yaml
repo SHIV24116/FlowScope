@@ -1,3 +1,5 @@
+# this file Defines which directories pnpm should search for workspace packages.
+
 packages:
   - "apps/*"
   - "packages/*"

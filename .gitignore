@@ -100,3 +100,6 @@ redis-data/
 
 *.pem
 *.key
+
+# Local development journal
+/DEV-JOURNAL.md
