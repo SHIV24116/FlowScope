@@ -12,3 +12,8 @@ export interface WorkflowGraph {
 // adjacencyList	       Node ID  	Outgoing edges
 // reverseAdjacencyList 	Node ID	    Incoming edges
 // inDegree             	Node ID  	Number of incoming edges
+
+export interface TopologicalSortResult {
+  sortedOrder: string[];
+  hasCycle: boolean;
+}
