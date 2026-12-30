@@ -1,4 +1,4 @@
-import { EXECUTION_STATUSES, WORKFLOW_STATUSES, NODE_TYPES } from "@flowscope/shared";
+import { EXECUTION_STATUSES, WORKFLOW_STATUSES } from "@flowscope/shared";
 
 import type { Workflow, WorkflowExecution, JsonObject } from "@flowscope/shared";
 
@@ -31,15 +31,10 @@ export async function executeWorkflow(
 
   // Step 3: Check currently supported workflow features
   for (const node of graph.nodeMap.values()) {
-    if (node.type === NODE_TYPES.CONDITION || node.type === NODE_TYPES.TRANSFORM) {
-      throw new Error(`Node type ${node.type} is not supported yet.`);
-    }
-
     if ((graph.inDegree.get(node.id) ?? 0) > 1) {
       throw new Error("Multiple incoming connections are not supported yet.");
     }
   }
-
   // Step 4: Create execution context
   const context = createExecutionContext(executionId, workflow, graph, input);
 
@@ -74,11 +69,22 @@ export async function executeWorkflow(
         throw new Error(`Missing parent result: ${incomingEdge.source}`);
       }
 
-      if (parentResult.status !== EXECUTION_STATUSES.SUCCESS) {
+      // A failed dependency blocks execution
+      if (
+        parentResult.status === EXECUTION_STATUSES.FAILED ||
+        parentResult.status === EXECUTION_STATUSES.BLOCKED
+      ) {
         nodeResult.status = EXECUTION_STATUSES.BLOCKED;
         continue;
       }
 
+      // An inactive branch skips execution
+      if (!context.activeEdges.has(incomingEdge.id)) {
+        nodeResult.status = EXECUTION_STATUSES.SKIPPED;
+        continue;
+      }
+
+      // Receive the parent's output
       nodeInput = parentResult.output ?? {};
     }
 
@@ -96,6 +102,15 @@ export async function executeWorkflow(
       if (result.success) {
         nodeResult.status = EXECUTION_STATUSES.SUCCESS;
         nodeResult.output = result.output;
+
+        // Activate matching outgoing edges
+        const outgoingEdges = graph.adjacencyList.get(nodeId) ?? [];
+
+        for (const edge of outgoingEdges) {
+          if (edge.branch === result.branch) {
+            context.activeEdges.add(edge.id);
+          }
+        }
       } else {
         nodeResult.status = EXECUTION_STATUSES.FAILED;
         nodeResult.error = result.error;
