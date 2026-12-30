@@ -19,3 +19,7 @@ export type * from "./types/workflow.js";
 
 export * from "./constants/validation-codes.js";
 export type * from "./types/validation.js";
+
+export * from "./constants/workflow-statuses.js";
+
+export type * from "./types/execution.js";
