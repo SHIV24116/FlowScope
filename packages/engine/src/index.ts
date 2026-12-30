@@ -46,3 +46,11 @@ export { executeOutput } from "./executors/output.js";
 export { executeNode } from "./execution/execute-node.js";
 
 export { executeWorkflow } from "./execution/execute-workflow.js";
+
+//-----------------------------day 5------------
+
+export { evaluateCondition } from "./executors/evaluate-condition.js";
+
+export { executeCondition } from "./executors/condition.js";
+
+export { executeTransform } from "./executors/transform.js";

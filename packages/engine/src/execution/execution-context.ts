@@ -18,9 +18,10 @@ import type {
 import type { WorkflowGraph } from "../graph/graph.types.js";
 
 export interface ExecutionContext {
-  execution: Omit<WorkflowExecution, "nodeResults">; //Omit is a built-in TypeScript utility type that creates a new type by excluding specified
+  execution: Omit<WorkflowExecution, "nodeResults">;
   graph: WorkflowGraph;
   nodeResults: Map<string, NodeExecutionResult>;
+  activeEdges: Set<string>;
 }
 
 export function createExecutionContext(
@@ -57,6 +58,7 @@ export function createExecutionContext(
     },
     graph,
     nodeResults,
+    activeEdges: new Set<string>(),
   };
 }
 
