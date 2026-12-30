@@ -24,3 +24,25 @@ export type { TopologicalSortResult } from "./graph/graph.types.js";
 export { validateCycles } from "./validation/validate-cycles.js";
 
 export { validateWorkflow } from "./validation/validate-workflow.js";
+
+export { createExecutionContext, getExecutionResult } from "./execution/execution-context.js";
+
+export type { ExecutionContext } from "./execution/execution-context.js";
+
+export type {
+  ExecutorInput,
+  ExecutorSuccess,
+  ExecutorFailure,
+  ExecutorResult,
+  NodeExecutor,
+} from "./executors/executor.types.js";
+
+export { executeManualTrigger } from "./executors/manual-trigger.js";
+
+export { executeMockRequest } from "./executors/mock-request.js";
+
+export { executeOutput } from "./executors/output.js";
+
+export { executeNode } from "./execution/execute-node.js";
+
+export { executeWorkflow } from "./execution/execute-workflow.js";

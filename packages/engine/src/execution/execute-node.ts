@@ -1,0 +1,43 @@
+//             executeNode()
+//                  │
+//           switch(node.type)
+//                  │
+//     ┌────────────┼────────────┐
+//     ▼            ▼            ▼
+//  Trigger     Mock Request    Output
+//     │            │            │
+//     └────────────┼────────────┘
+//                  ▼
+//            ExecutorResult
+
+import { NODE_TYPES } from "@flowscope/shared";
+
+import type { WorkflowNode, JsonObject } from "@flowscope/shared";
+
+import type { ExecutorResult } from "../executors/executor.types.js";
+
+import { executeManualTrigger } from "../executors/manual-trigger.js";
+import { executeMockRequest } from "../executors/mock-request.js";
+import { executeOutput } from "../executors/output.js";
+
+export async function executeNode(node: WorkflowNode, input: JsonObject): Promise<ExecutorResult> {
+  switch (node.type) {
+    case NODE_TYPES.MANUAL_TRIGGER:
+      return executeManualTrigger({ node, input });
+
+    case NODE_TYPES.MOCK_REQUEST:
+      return executeMockRequest({ node, input });
+
+    case NODE_TYPES.OUTPUT:
+      return executeOutput({ node, input });
+
+    default:
+      return {
+        success: false,
+        error: {
+          code: "UNSUPPORTED_NODE_TYPE",
+          message: `Unsupported node type: ${node.type}`,
+        },
+      };
+  }
+}
