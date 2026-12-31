@@ -4,6 +4,9 @@
   "private": true,
   "description": "A visual workflow development platform with failure simulation, execution snapshots and replay-based debugging.",
   "scripts": {
+    "dev": "pnpm build:packages && pnpm --filter @flowscope/web dev",
+    "build:web": "pnpm build:packages && pnpm --filter @flowscope/web build",
+    "typecheck:web": "pnpm --filter @flowscope/web typecheck",
     "build:packages": "tsc -b",
     "clean:packages": "tsc -b --clean",
     "watch:packages": "tsc -b --watch",
