@@ -25,3 +25,7 @@ export * from "./constants/workflow-statuses.js";
 export type * from "./types/execution.js";
 
 export type * from "./types/retry.js";
+
+// Day 7
+
+export type * from "./types/snapshot.js";

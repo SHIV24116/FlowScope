@@ -64,3 +64,11 @@ export { simulateFailure } from "./executors/simulate-failure.js";
 export { delay } from "./utils/delay.js";
 
 export { isRetryableError, calculateRetryDelay, shouldRetry } from "./execution/retry-policy.js";
+
+// Day 7
+
+export { createSnapshot } from "./snapshots/create-snapshot.js";
+
+export { executeWithSnapshot } from "./snapshots/execute-with-snapshot.js";
+
+export { replayWorkflow } from "./snapshots/replay-workflow.js";
