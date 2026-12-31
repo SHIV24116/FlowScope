@@ -4,6 +4,8 @@ export type JsonPrimitive = string | number | boolean | null; //	Defines basic J
 export type JsonValue = JsonPrimitive | JsonValue[] | { [key: string]: JsonValue }; //Allows nested objects and arrays
 export type JsonObject = Record<string, JsonValue>; //	Defines JSON object structures
 
+import type { FailureSimulation, RetryPolicy } from "./retry.js";
+
 export interface NodePosition {
   x: number;
   y: number;
@@ -24,9 +26,11 @@ export interface ManualTriggerConfig {
 }
 
 export interface MockRequestConfig {
-  //Defines simulated API responses
   statusCode: number;
   response: JsonObject;
+  retryPolicy?: RetryPolicy;
+  failureSimulation?: FailureSimulation;
+  timeoutMs?: number;
 }
 
 export type ConditionOperator =

@@ -21,6 +21,7 @@ export interface NodeExecutionResult {
   completedAt: string | null;
   durationMs: number | null;
   attempts: number;
+  attemptHistory?: ExecutionAttempt[]; //stores what happened during each attempt.
 }
 
 export interface WorkflowExecution {
@@ -33,4 +34,13 @@ export interface WorkflowExecution {
   startedAt: string | null;
   completedAt: string | null;
   durationMs: number | null;
+}
+
+export interface ExecutionAttempt {
+  attemptNumber: number;
+  status: "SUCCESS" | "FAILED";
+  error: ExecutionError | null;
+  startedAt: string;
+  completedAt: string;
+  durationMs: number;
 }

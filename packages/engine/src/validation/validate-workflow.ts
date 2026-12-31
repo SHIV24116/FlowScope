@@ -31,6 +31,8 @@ import { validateBranches } from "./validate-branches.js";
 import { validateReachability } from "./validate-reachability.js";
 import { validateCycles } from "./validate-cycles.js";
 
+import { validateRequestConfig } from "./validate-request-config.js";
+
 export function validateWorkflow(workflow: Workflow): ValidationResult {
   // Step 1: Validate the original workflow structure
   const errors = validateStructure(workflow);
@@ -52,6 +54,7 @@ export function validateWorkflow(workflow: Workflow): ValidationResult {
     ...validateBranches(graph),
     ...validateReachability(graph),
     ...validateCycles(graph),
+    ...validateRequestConfig(graph),
   );
 
   // Step 5: Return the final result

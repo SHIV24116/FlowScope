@@ -3,6 +3,7 @@ import type { WorkflowNode, JsonObject, ExecutionError, EdgeBranch } from "@flow
 export interface ExecutorInput<T extends WorkflowNode> {
   node: T;
   input: JsonObject;
+  attemptNumber?: number;
 }
 
 export interface ExecutorSuccess {
