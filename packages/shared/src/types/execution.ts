@@ -22,6 +22,7 @@ export interface NodeExecutionResult {
   durationMs: number | null;
   attempts: number;
   attemptHistory?: ExecutionAttempt[]; //stores what happened during each attempt.
+  reused?: boolean;
 }
 
 export interface WorkflowExecution {

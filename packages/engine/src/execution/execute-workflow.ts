@@ -1,6 +1,6 @@
 import { EXECUTION_STATUSES, WORKFLOW_STATUSES } from "@flowscope/shared";
 
-import type { Workflow, WorkflowExecution, JsonObject } from "@flowscope/shared";
+import type { Workflow, WorkflowExecution, JsonObject, ExecutionSnapshot } from "@flowscope/shared";
 
 import { validateWorkflow } from "../validation/validate-workflow.js";
 
@@ -16,6 +16,15 @@ export async function executeWorkflow(
   executionId: string,
   workflow: Workflow,
   input: JsonObject = {},
+): Promise<WorkflowExecution> {
+  return runWorkflow(executionId, workflow, input);
+}
+
+export async function runWorkflow(
+  executionId: string,
+  workflow: Workflow,
+  input: JsonObject,
+  previousSnapshot?: ExecutionSnapshot,
 ): Promise<WorkflowExecution> {
   // Step 1: Validate workflow
   const validation = validateWorkflow(workflow);
@@ -45,6 +54,21 @@ export async function executeWorkflow(
 
   let hasFailed = false;
 
+  // Retrieve saved execution results during replay.
+  const previousResults = new Map(
+    previousSnapshot?.execution.nodeResults.map((result) => [result.nodeId, result] as const) ?? [],
+  );
+
+  // A partial snapshot could cause a completed request to run twice.
+  if (
+    previousSnapshot &&
+    (previousResults.size !== previousSnapshot.execution.nodeResults.length ||
+      previousResults.size !== graph.nodeMap.size ||
+      sortedOrder.some((id) => !previousResults.has(id)))
+  ) {
+    throw new Error("Snapshot results do not match the workflow nodes.");
+  }
+
   // Step 5: Execute nodes in topological order
   for (const nodeId of sortedOrder) {
     const node = graph.nodeMap.get(nodeId);
@@ -53,6 +77,27 @@ export async function executeWorkflow(
 
     if (!node || !nodeResult) {
       throw new Error(`Missing execution data for node: ${nodeId}`);
+    }
+
+    // Keep completed work and inactive branches independent of the original snapshot.
+    const previous = previousResults.get(nodeId);
+    if (
+      previous &&
+      (previous.status === EXECUTION_STATUSES.SUCCESS ||
+        previous.status === EXECUTION_STATUSES.SKIPPED)
+    ) {
+      context.nodeResults.set(nodeId, { ...structuredClone(previous), reused: true });
+
+      // Only the failed node needs an active edge from a reused parent.
+      // Its descendants will follow the new execution's branch decisions.
+      if (previous.status === EXECUTION_STATUSES.SUCCESS) {
+        for (const edge of graph.adjacencyList.get(nodeId) ?? []) {
+          if (previousResults.get(edge.target)?.status === EXECUTION_STATUSES.FAILED) {
+            context.activeEdges.add(edge.id);
+          }
+        }
+      }
+      continue;
     }
 
     // Step 6: Resolve input from the preceding node
