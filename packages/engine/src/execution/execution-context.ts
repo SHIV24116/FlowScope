@@ -44,6 +44,7 @@ export function createExecutionContext(
       completedAt: null,
       durationMs: null,
       attempts: 0,
+      attemptHistory: [],
     });
   }
   return {

@@ -23,3 +23,5 @@ export type * from "./types/validation.js";
 export * from "./constants/workflow-statuses.js";
 
 export type * from "./types/execution.js";
+
+export type * from "./types/retry.js";

@@ -54,3 +54,13 @@ export { evaluateCondition } from "./executors/evaluate-condition.js";
 export { executeCondition } from "./executors/condition.js";
 
 export { executeTransform } from "./executors/transform.js";
+
+// Day 6
+
+export { validateRequestConfig } from "./validation/validate-request-config.js";
+
+export { simulateFailure } from "./executors/simulate-failure.js";
+
+export { delay } from "./utils/delay.js";
+
+export { isRetryableError, calculateRetryDelay, shouldRetry } from "./execution/retry-policy.js";

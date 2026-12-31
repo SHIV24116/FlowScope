@@ -15,5 +15,8 @@
   "scripts": {},
   "dependencies": {
     "@flowscope/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5"
   }
 }

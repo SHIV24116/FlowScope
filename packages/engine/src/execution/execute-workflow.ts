@@ -10,7 +10,7 @@ import { topologicalSort } from "../graph/topological-sort.js";
 
 import { createExecutionContext, getExecutionResult } from "./execution-context.js";
 
-import { executeNode } from "./execute-node.js";
+import { executeWithRetry } from "./execute-with-retry.js";
 
 export async function executeWorkflow(
   executionId: string,
@@ -94,10 +94,9 @@ export async function executeWorkflow(
     nodeResult.status = EXECUTION_STATUSES.RUNNING;
     nodeResult.input = nodeInput;
     nodeResult.startedAt = new Date(nodeStart).toISOString();
-    nodeResult.attempts++;
 
     try {
-      const result = await executeNode(node, nodeInput);
+      const result = await executeWithRetry(node, nodeInput, nodeResult);
 
       if (result.success) {
         nodeResult.status = EXECUTION_STATUSES.SUCCESS;

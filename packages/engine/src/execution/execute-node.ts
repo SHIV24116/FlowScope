@@ -10,6 +10,20 @@
 //                         ▼
 //                  ExecutorResult
 
+//execution flow:
+// executeNode()
+//     │
+//     ▼
+// executeMockRequest()
+//     │
+//     ▼
+// simulateFailure()
+//     │
+//     ▼
+// Determine HTTP status
+//     │
+//     ├── 2xx → SUCCESS
+//     └── Other → FAILED
 import { NODE_TYPES } from "@flowscope/shared";
 
 import type { WorkflowNode, JsonObject } from "@flowscope/shared";
@@ -32,13 +46,17 @@ function unsupportedNode(_node: never): ExecutorResult {
   };
 }
 
-export async function executeNode(node: WorkflowNode, input: JsonObject): Promise<ExecutorResult> {
+export async function executeNode(
+  node: WorkflowNode,
+  input: JsonObject,
+  attemptNumber: number = 1,
+): Promise<ExecutorResult> {
   switch (node.type) {
     case NODE_TYPES.MANUAL_TRIGGER:
       return executeManualTrigger({ node, input });
 
     case NODE_TYPES.MOCK_REQUEST:
-      return executeMockRequest({ node, input });
+      return executeMockRequest({ node, input, attemptNumber });
 
     case NODE_TYPES.CONDITION:
       return executeCondition({ node, input });
