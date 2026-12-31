@@ -72,3 +72,5 @@ export { createSnapshot } from "./snapshots/create-snapshot.js";
 export { executeWithSnapshot } from "./snapshots/execute-with-snapshot.js";
 
 export { replayWorkflow } from "./snapshots/replay-workflow.js";
+
+export { completeWorkshopWorkflow } from "./examples/complete-workshop.js";
