@@ -1,12 +1,13 @@
 import { create } from "zustand";
 
-import { completeWorkshopWorkflow, executeWithSnapshot } from "@flowscope/engine";
+import { completeWorkshopWorkflow, executeWithSnapshot, replayWorkflow } from "@flowscope/engine";
 
 import { NODE_TYPES, EDGE_BRANCHES } from "@flowscope/shared";
 
 import type {
   Workflow,
   ExecutionSnapshot,
+  MockRequestConfig,
   NodePosition,
   NodeType,
   WorkflowNode,
@@ -15,12 +16,25 @@ import type {
 
 import type { Connection } from "@xyflow/react";
 
-import { validateConnection } from "@/lib/connection-validator";
+import { validateConnection } from "../lib/connection-validator";
 
-import { createWorkflowNode } from "@/lib/node-factory";
-import { loadWorkflowLibrary, saveWorkflowLibrary } from "@/lib/workflow-storage";
+import { createWorkflowNode } from "../lib/node-factory";
+import { loadWorkflowLibrary, saveWorkflowLibrary } from "../lib/workflow-storage";
+
+import { loadExecutions, saveExecutions, MAX_EXECUTIONS } from "../lib/execution-storage";
 
 interface WorkflowState {
+  replay: (nodeId: string, config: MockRequestConfig) => Promise<void>;
+  historyOpen: boolean;
+  viewedRun: ExecutionSnapshot | null;
+  toggleHistory: () => void;
+  inspectRun: (id: string) => void;
+  executions: ExecutionSnapshot[];
+  historyError: string | null;
+  historyLoaded: boolean;
+  initializeHistory: () => void;
+  addExecution: (run: ExecutionSnapshot) => void;
+  clearHistory: () => void;
   workflows: Workflow[];
   isHydrated: boolean;
   storageError: string | null;
@@ -51,6 +65,90 @@ const example = structuredClone(completeWorkshopWorkflow);
 const resetView = { selectedNodeId: null, snapshot: null, error: null };
 
 export const useWorkflowStore = create<WorkflowState>((set, get) => ({
+  replay: async (nodeId, config) => {
+    const { viewedRun, isRunning } = get();
+    if (!viewedRun || isRunning) return;
+    set({ isRunning: true, error: null });
+    try {
+      const run = await replayWorkflow(crypto.randomUUID(), viewedRun, nodeId, config);
+      get().addExecution(run);
+      set({
+        viewedRun: run,
+        selectedNodeId:
+          run.execution.nodeResults.find((r) => r.status === "FAILED")?.nodeId ?? nodeId,
+      });
+    } catch (error) {
+      set({ error: error instanceof Error ? error.message : "Replay failed." });
+    } finally {
+      set({ isRunning: false });
+    }
+  },
+  historyOpen: false,
+  viewedRun: null,
+  toggleHistory: () => {
+    const { historyOpen, isRunning, executions, workflow } = get();
+    if (isRunning) return;
+    set({ historyOpen: !historyOpen, viewedRun: null, selectedNodeId: null, error: null });
+    const latest = executions.find((run) => run.workflowId === workflow.id);
+    if (!historyOpen && latest) get().inspectRun(latest.id);
+  },
+  inspectRun: (id) => {
+    const { executions, workflow, isRunning } = get();
+    const run = executions.find((entry) => entry.workflowId === workflow.id && entry.id === id);
+    if (!run || isRunning) return;
+    const failed = run.execution.nodeResults.find((result) => result.status === "FAILED");
+    set({ historyOpen: true, viewedRun: run, selectedNodeId: failed?.nodeId ?? null, error: null });
+  },
+  executions: [],
+  historyError: null,
+  historyLoaded: false,
+  initializeHistory: () => {
+    if (get().historyLoaded) return;
+    try {
+      set({ executions: loadExecutions(), historyLoaded: true, historyError: null });
+    } catch {
+      set({
+        historyError:
+          "Cannot read execution history. New runs are temporary until storage is restored.",
+      });
+    }
+  },
+  addExecution: (run) => {
+    const { executions, historyLoaded } = get();
+    const next = [run, ...executions.filter((entry) => entry.id !== run.id)].slice(
+      0,
+      MAX_EXECUTIONS,
+    );
+    set({ executions: next });
+    if (!historyLoaded) return;
+    try {
+      saveExecutions(next);
+      set({ historyError: null });
+    } catch {
+      set({
+        historyError:
+          "Execution history could not be saved. Free browser storage before the next run.",
+      });
+    }
+  },
+  clearHistory: () => {
+    const { workflow, executions, historyLoaded, isRunning } = get();
+    if (!historyLoaded || isRunning) return;
+    const remaining = executions.filter((run) => run.workflowId !== workflow.id);
+    try {
+      saveExecutions(remaining);
+      set({
+        executions: remaining,
+        viewedRun: null,
+        historyError: null,
+        snapshot: null,
+        selectedNodeId: null,
+        error: null,
+      });
+    } catch {
+      set({ historyError: "Could not clear execution history." });
+    }
+  },
   workflow: example,
   workflows: [example],
   isHydrated: false,
@@ -98,7 +196,7 @@ export const useWorkflowStore = create<WorkflowState>((set, get) => ({
 
   createWorkflow: (name) => {
     const { workflows, isRunning, isHydrated } = get();
-    if (!isHydrated || isRunning || !name.trim()) return;
+    if (get().historyOpen || !isHydrated || isRunning || !name.trim()) return;
     const workflow: Workflow = {
       id: crypto.randomUUID(),
       name: name.trim(),
@@ -110,20 +208,20 @@ export const useWorkflowStore = create<WorkflowState>((set, get) => ({
 
   loadWorkflow: (id) => {
     const { workflows, isRunning, isHydrated, workflow } = get();
-    if (!isHydrated || isRunning || workflow.id === id) return;
+    if (get().historyOpen || !isHydrated || isRunning || workflow.id === id) return;
     const next = workflows.find((w) => w.id === id);
     if (next) set({ workflow: next, ...resetView });
   },
 
   renameWorkflow: (name) => {
     const { workflow, isRunning, isHydrated } = get();
-    if (!isHydrated || isRunning || !name.trim()) return;
+    if (get().historyOpen || !isHydrated || isRunning || !name.trim()) return;
     set({ workflow: { ...workflow, name: name.trim() }, snapshot: null, error: null });
   },
 
   deleteWorkflow: (id) => {
     const { workflows, workflow, isRunning, isHydrated } = get();
-    if (!isHydrated || isRunning || workflows.length <= 1) return;
+    if (get().historyOpen || !isHydrated || isRunning || workflows.length <= 1) return;
     const remaining = workflows.filter((w) => w.id !== id);
     if (remaining.length === workflows.length) return;
     if (workflow.id === id) {
@@ -150,7 +248,7 @@ export const useWorkflowStore = create<WorkflowState>((set, get) => ({
     const { workflow, isRunning } = get();
 
     // Prevent editing during execution.
-    if (isRunning) {
+    if (get().historyOpen || isRunning) {
       return null;
     }
 
@@ -188,7 +286,7 @@ export const useWorkflowStore = create<WorkflowState>((set, get) => ({
   addEdge: (connection) => {
     const { workflow, isRunning } = get();
 
-    if (isRunning) {
+    if (get().historyOpen || isRunning) {
       return null;
     }
 
@@ -233,7 +331,7 @@ export const useWorkflowStore = create<WorkflowState>((set, get) => ({
   deleteElements: (nodeIds, edgeIds) => {
     const { workflow, selectedNodeId, isRunning } = get();
 
-    if (isRunning) {
+    if (get().historyOpen || isRunning) {
       return;
     }
 
@@ -266,7 +364,7 @@ export const useWorkflowStore = create<WorkflowState>((set, get) => ({
   },
 
   updateNode: (updatedNode) => {
-    if (get().isRunning) {
+    if (get().historyOpen || get().isRunning) {
       return;
     }
 
@@ -290,7 +388,7 @@ export const useWorkflowStore = create<WorkflowState>((set, get) => ({
   },
 
   updateNodePosition: (nodeId, position) => {
-    if (get().isRunning) return;
+    if (get().historyOpen || get().isRunning) return;
     set(({ workflow }) => ({
       workflow: {
         ...workflow,
@@ -302,7 +400,7 @@ export const useWorkflowStore = create<WorkflowState>((set, get) => ({
   },
 
   runWorkflow: async () => {
-    if (get().isRunning) {
+    if (get().historyOpen || get().isRunning) {
       return;
     }
 
@@ -316,6 +414,7 @@ export const useWorkflowStore = create<WorkflowState>((set, get) => ({
       const snapshot = await executeWithSnapshot(crypto.randomUUID(), get().workflow);
 
       set({ snapshot });
+      get().addExecution(snapshot);
     } catch (error) {
       set({
         error: error instanceof Error ? error.message : "Workflow execution failed",
@@ -325,6 +424,12 @@ export const useWorkflowStore = create<WorkflowState>((set, get) => ({
     }
   },
 }));
+
+// Snapshot views never replace the editable workflow or trigger its autosave.
+export const visibleWorkflow = (state: WorkflowState) =>
+  state.viewedRun?.workflow ?? state.workflow;
+export const visibleSnapshot = (state: WorkflowState) =>
+  state.historyOpen ? state.viewedRun : state.snapshot;
 
 // Only a new active workflow reference triggers autosave, never execution or selection changes.
 useWorkflowStore.subscribe((state, previous) => {

@@ -1,10 +1,12 @@
-import { Workflow, Play, LoaderCircle, ChevronRight } from "lucide-react";
+import { Workflow, Play, LoaderCircle, ChevronRight, History, ArrowLeft } from "lucide-react";
 
 import { useWorkflowStore } from "@/store/workflow-store";
+import ExecutionComparison from "@/components/debugger/execution-comparison";
 import WorkflowManager from "./workflow-manager";
 
 export default function Toolbar() {
   const isRunning = useWorkflowStore((state) => state.isRunning);
+  const { historyOpen, toggleHistory, workflow, viewedRun } = useWorkflowStore();
   const runWorkflow = useWorkflowStore((state) => state.runWorkflow);
 
   return (
@@ -20,18 +22,45 @@ export default function Toolbar() {
 
         <ChevronRight size={16} className="text-muted" />
 
-        <WorkflowManager />
+        {historyOpen ? (
+          <>
+            <span className="truncate text-sm">{viewedRun?.workflow.name ?? workflow.name}</span>
+            <span className="shrink-0 rounded-md bg-violet-500/15 px-2 py-1 text-xs text-violet-300">
+              Read only
+            </span>
+          </>
+        ) : (
+          <WorkflowManager />
+        )}
       </div>
 
-      <button
-        onClick={runWorkflow}
-        disabled={isRunning}
-        className="flex shrink-0 items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        {isRunning ? <LoaderCircle size={16} className="animate-spin" /> : <Play size={16} />}
+      <div className="flex shrink-0 items-center gap-2">
+        <ExecutionComparison />
+        <button className="toolbar-action" disabled={isRunning} onClick={toggleHistory}>
+          {historyOpen ? (
+            <>
+              <ArrowLeft size={16} />
+              Back to editor
+            </>
+          ) : (
+            <>
+              <History size={16} />
+              History
+            </>
+          )}
+        </button>
+        {!historyOpen && (
+          <button
+            onClick={runWorkflow}
+            disabled={isRunning}
+            className="flex shrink-0 items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {isRunning ? <LoaderCircle size={16} className="animate-spin" /> : <Play size={16} />}
 
-        {isRunning ? "Running..." : "Run Workflow"}
-      </button>
+            {isRunning ? "Running..." : "Run Workflow"}
+          </button>
+        )}
+      </div>
     </header>
   );
 }

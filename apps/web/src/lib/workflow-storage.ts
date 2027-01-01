@@ -12,7 +12,7 @@ function hasId(item: { id: string }) {
 }
 
 // Drafts can be disconnected or empty while the user is editing.
-function isDraft(workflow: Workflow) {
+export function isDraft(workflow: Workflow) {
   if (
     !hasId(workflow) ||
     typeof workflow.name !== "string" ||
