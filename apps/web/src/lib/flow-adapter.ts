@@ -48,6 +48,8 @@ export function toFlowEdges(edges: WorkflowEdge[]): Edge[] {
       sourceHandle: isTrue || isFalse ? edge.branch : null,
 
       type: "smoothstep",
+      // Widen the invisible hit area without thickening the visible line.
+      interactionWidth: 40,
 
       label: isTrue || isFalse ? edge.branch : undefined,
 

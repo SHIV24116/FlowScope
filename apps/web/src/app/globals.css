@@ -89,10 +89,32 @@ button {
 /* Connection points */
 
 .react-flow .workflow-handle {
-  width: 10px;
-  height: 10px;
-  background: #a1a1aa;
+  width: 16px;
+  height: 16px;
+  background: #c4b5fd;
   border: 2px solid #18181b;
+  box-shadow: 0 0 0 1px #09090b;
+  transition: box-shadow 0.15s ease;
+}
+
+/* Expand inward so the middle of short wires stays clickable. */
+.react-flow .workflow-handle::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 60px;
+  height: 40px;
+  transform: translate(-50%, -50%);
+  border-radius: 14px;
+}
+
+.react-flow .workflow-handle.react-flow__handle-top::before {
+  margin-top: 8px;
+}
+
+.react-flow .workflow-handle.react-flow__handle-bottom::before {
+  margin-top: -8px;
 }
 
 .react-flow .true-handle {
@@ -144,4 +166,115 @@ button {
   outline: 2px solid #8b5cf6;
   outline-offset: 4px;
   border-radius: 12px;
+}
+
+/* Selected connections */
+
+.react-flow__edge.selected .react-flow__edge-path {
+  stroke: #c4b5fd !important;
+  stroke-width: 4 !important;
+  filter: drop-shadow(0 0 4px #8b5cf6);
+}
+
+.react-flow__edge-interaction {
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+}
+
+/* Connection hover */
+
+.react-flow__edge:not(.selected):hover .react-flow__edge-path {
+  stroke-width: 3 !important;
+}
+
+/* Connection being drawn */
+
+.react-flow__connection-path {
+  stroke: #a78bfa;
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+
+.react-flow .workflow-handle:is(:hover, .connectingfrom, .connectingto, .clickconnecting) {
+  box-shadow:
+    0 0 0 2px #f5f3ff,
+    0 0 0 9px rgb(139 92 246 / 35%);
+}
+
+/* Inspector form controls */
+
+.editor-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: #d4d4d8;
+}
+
+.editor-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #3f3f46;
+  border-radius: 8px;
+  background: #09090b;
+  color: #fafafa;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.editor-input:focus {
+  border-color: #8b5cf6;
+  box-shadow: 0 0 0 3px rgb(139 92 246 / 12%);
+}
+
+textarea.editor-input {
+  min-height: 110px;
+  resize: vertical;
+  font-family: monospace;
+  line-height: 1.6;
+}
+
+.editor-section {
+  border: 1px solid #27272a;
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.editor-section summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  color: #e4e4e7;
+}
+
+.editor-section[open] summary {
+  margin-bottom: 14px;
+}
+
+.toolbar-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 11px;
+  border-radius: 8px;
+  border: 1px solid #27272a;
+  background: #18181b;
+  color: #d4d4d8;
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.toolbar-action:hover:not(:disabled) {
+  background: #27272a;
+  border-color: #52525b;
+}
+.toolbar-action:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.toolbar-action:focus-visible {
+  outline: 2px solid #a78bfa;
+  outline-offset: 2px;
 }

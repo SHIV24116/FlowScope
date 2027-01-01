@@ -2,6 +2,12 @@ import { Zap, Globe, GitBranch, Shuffle, CircleCheck, Blocks } from "lucide-reac
 
 import { NODE_TYPES } from "@flowscope/shared";
 
+import type { DragEvent } from "react";
+
+import type { NodeType } from "@flowscope/shared";
+
+import { NODE_DRAG_TYPE } from "@/lib/node-factory";
+
 const nodeTypes = [
   {
     type: NODE_TYPES.MANUAL_TRIGGER,
@@ -46,6 +52,10 @@ const nodeTypes = [
 ];
 
 export default function NodeLibrary() {
+  function handleDragStart(event: DragEvent<HTMLDivElement>, type: NodeType) {
+    event.dataTransfer.setData(NODE_DRAG_TYPE, type);
+    event.dataTransfer.effectAllowed = "copy";
+  }
   return (
     <aside className="w-60 shrink-0 overflow-y-auto border-r border-border bg-surface p-4">
       <div className="mb-6 flex items-center gap-2">
@@ -53,6 +63,10 @@ export default function NodeLibrary() {
 
         <h2 className="text-sm font-semibold">Node Library</h2>
       </div>
+
+      <p className="mb-5 text-xs leading-5 text-muted">
+        Drag a node onto the canvas to add it to your workflow.
+      </p>
 
       <p className="mb-3 text-[11px] font-medium tracking-widest text-muted uppercase">
         Available nodes
@@ -65,7 +79,9 @@ export default function NodeLibrary() {
           return (
             <div
               key={node.type}
-              className="flex items-center gap-3 rounded-xl border border-border bg-background p-3 transition-colors hover:border-zinc-600"
+              draggable
+              onDragStart={(event) => handleDragStart(event, node.type)}
+              className="flex cursor-grab items-center gap-3 rounded-xl border border-border bg-background p-3 select-none transition-all hover:border-primary/60 hover:bg-surface-hover active:cursor-grabbing"
             >
               <div className={`rounded-lg p-2 ${node.background}`}>
                 <Icon size={18} className={node.color} />

@@ -1,6 +1,7 @@
 import { MousePointer2, SlidersHorizontal } from "lucide-react";
 
 import { useWorkflowStore } from "@/store/workflow-store";
+import NodeEditor from "./node-editor";
 
 export default function Inspector() {
   const workflow = useWorkflowStore((state) => state.workflow);
@@ -37,13 +38,7 @@ export default function Inspector() {
             <p className="mt-1 text-xs text-muted">{node.type}</p>
           </div>
 
-          <div>
-            <h4 className="mb-2 text-xs font-medium text-muted">CONFIGURATION</h4>
-
-            <pre className="overflow-auto rounded-lg border border-border bg-background p-3 text-xs leading-6">
-              {JSON.stringify(node.config, null, 2)}
-            </pre>
-          </div>
+          <NodeEditor key={node.id} node={node} />
 
           {result && (
             <>
