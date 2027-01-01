@@ -1,9 +1,9 @@
 import { Workflow, Play, LoaderCircle, ChevronRight } from "lucide-react";
 
 import { useWorkflowStore } from "@/store/workflow-store";
+import WorkflowManager from "./workflow-manager";
 
 export default function Toolbar() {
-  const workflow = useWorkflowStore((state) => state.workflow);
   const isRunning = useWorkflowStore((state) => state.isRunning);
   const runWorkflow = useWorkflowStore((state) => state.runWorkflow);
 
@@ -20,7 +20,7 @@ export default function Toolbar() {
 
         <ChevronRight size={16} className="text-muted" />
 
-        <span className="truncate text-sm text-muted">{workflow.name}</span>
+        <WorkflowManager />
       </div>
 
       <button

@@ -56,6 +56,10 @@ export default function CustomNode({ id, data }: NodeProps<FlowNode>) {
     state.snapshot?.execution.nodeResults.find((entry) => entry.nodeId === id),
   );
 
+  const label = useWorkflowStore(
+    (state) => state.workflow.nodes.find((node) => node.id === id)?.label ?? data.label,
+  );
+
   const style = nodeStyles[data.nodeType];
 
   const Icon = style.icon;
@@ -94,7 +98,9 @@ export default function CustomNode({ id, data }: NodeProps<FlowNode>) {
             {style.title}
           </p>
 
-          <p className="mt-1 truncate text-sm font-semibold">{data.label}</p>
+          <p className="mt-1 truncate text-sm font-semibold" title={label}>
+            {label}
+          </p>
         </div>
       </div>
 
