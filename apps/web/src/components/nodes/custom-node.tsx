@@ -8,7 +8,7 @@ import { NODE_TYPES, EDGE_BRANCHES } from "@flowscope/shared";
 
 import type { FlowNode } from "@/lib/flow-adapter";
 
-import { useWorkflowStore } from "@/store/workflow-store";
+import { useWorkflowStore, visibleWorkflow, visibleSnapshot } from "@/store/workflow-store";
 
 import { cn } from "@/lib/utils";
 
@@ -53,11 +53,11 @@ export default function CustomNode({ id, data }: NodeProps<FlowNode>) {
   const selected = useWorkflowStore((state) => state.selectedNodeId === id);
 
   const result = useWorkflowStore((state) =>
-    state.snapshot?.execution.nodeResults.find((entry) => entry.nodeId === id),
+    visibleSnapshot(state)?.execution.nodeResults.find((entry) => entry.nodeId === id),
   );
 
   const label = useWorkflowStore(
-    (state) => state.workflow.nodes.find((node) => node.id === id)?.label ?? data.label,
+    (state) => visibleWorkflow(state).nodes.find((node) => node.id === id)?.label ?? data.label,
   );
 
   const style = nodeStyles[data.nodeType];
@@ -120,7 +120,10 @@ export default function CustomNode({ id, data }: NodeProps<FlowNode>) {
             )}
           />
 
-          <span className="text-[11px] font-medium text-muted">{status}</span>
+          <span className="text-[11px] font-medium text-muted">
+            {status}
+            {result?.reused && " · REUSED"}
+          </span>
         </div>
 
         {result?.durationMs != null && (

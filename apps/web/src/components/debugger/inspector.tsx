@@ -1,15 +1,17 @@
 import { MousePointer2, SlidersHorizontal } from "lucide-react";
 
-import { useWorkflowStore } from "@/store/workflow-store";
+import { useWorkflowStore, visibleWorkflow, visibleSnapshot } from "@/store/workflow-store";
+import ReplayPanel from "./replay-panel";
 import NodeEditor from "./node-editor";
 
 export default function Inspector() {
-  const workflow = useWorkflowStore((state) => state.workflow);
+  const workflow = useWorkflowStore(visibleWorkflow);
 
   const selectedNodeId = useWorkflowStore((state) => state.selectedNodeId);
 
-  const snapshot = useWorkflowStore((state) => state.snapshot);
+  const snapshot = useWorkflowStore(visibleSnapshot);
 
+  const historyOpen = useWorkflowStore((state) => state.historyOpen);
   const node = workflow.nodes.find((entry) => entry.id === selectedNodeId);
 
   const result = snapshot?.execution.nodeResults.find((entry) => entry.nodeId === selectedNodeId);
@@ -38,13 +40,30 @@ export default function Inspector() {
             <p className="mt-1 text-xs text-muted">{node.type}</p>
           </div>
 
-          <NodeEditor key={node.id} node={node} />
+          {historyOpen && result?.error && (
+            <p
+              role="alert"
+              className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300"
+            >
+              {result.error.code} · {result.error.message}
+            </p>
+          )}
+          {historyOpen && result?.status === "FAILED" && <ReplayPanel node={node} />}
+          {historyOpen ? (
+            <details className="editor-section">
+              <summary>Saved configuration</summary>
+              <pre className="overflow-auto text-xs">{JSON.stringify(node.config, null, 2)}</pre>
+            </details>
+          ) : (
+            <NodeEditor key={node.id} node={node} />
+          )}
 
           {result && (
             <>
               <div className="space-y-2 text-sm">
                 <p>Status: {result.status}</p>
 
+                {result.reused && <p className="text-violet-300">Reused from previous run</p>}
                 <p>Attempts: {result.attempts}</p>
 
                 <p>Duration: {result.durationMs ?? 0} ms</p>
@@ -66,9 +85,9 @@ export default function Inspector() {
                 </pre>
               </div>
 
-              {result.error && (
+              {!historyOpen && result.error && (
                 <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-400">
-                  {result.error.message}
+                  {result.error.code} · {result.error.message}
                 </div>
               )}
             </>

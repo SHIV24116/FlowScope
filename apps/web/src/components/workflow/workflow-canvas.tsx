@@ -18,7 +18,7 @@ import { NODE_TYPES } from "@flowscope/shared";
 
 import CustomNode from "@/components/nodes/custom-node";
 
-import { useWorkflowStore } from "@/store/workflow-store";
+import { useWorkflowStore, visibleWorkflow } from "@/store/workflow-store";
 
 import { toFlowNodes, toFlowEdges } from "@/lib/flow-adapter";
 
@@ -31,7 +31,7 @@ const nodeTypes: NodeTypes = {
 };
 
 export default function WorkflowCanvas() {
-  const workflow = useWorkflowStore((state) => state.workflow);
+  const workflow = useWorkflowStore(visibleWorkflow);
 
   const selectNode = useWorkflowStore((state) => state.selectNode);
 
@@ -43,7 +43,7 @@ export default function WorkflowCanvas() {
 
   const updateNodePosition = useWorkflowStore((state) => state.updateNodePosition);
 
-  const isRunning = useWorkflowStore((state) => state.isRunning);
+  const locked = useWorkflowStore((state) => state.isRunning || state.historyOpen);
 
   const { screenToFlowPosition, deleteElements: removeFromCanvas } = useReactFlow<FlowNode>();
   const canvas = useRef<HTMLElement>(null);
@@ -101,14 +101,14 @@ export default function WorkflowCanvas() {
   function handleDragOver(event: DragEvent<HTMLElement>) {
     event.preventDefault();
 
-    event.dataTransfer.dropEffect = isRunning ? "none" : "copy";
+    event.dataTransfer.dropEffect = locked ? "none" : "copy";
   }
 
   // Create a node at the drop position.
   function handleDrop(event: DragEvent<HTMLElement>) {
     event.preventDefault();
 
-    if (isRunning) {
+    if (locked) {
       return;
     }
 
@@ -178,12 +178,12 @@ export default function WorkflowCanvas() {
           onNodeDragStop={(_, node) => {
             updateNodePosition(node.id, node.position);
           }}
-          nodesDraggable={!isRunning}
-          nodesConnectable={!isRunning}
+          nodesDraggable={!locked}
+          nodesConnectable={!locked}
           connectOnClick
           connectionRadius={36}
           edgesReconnectable={false}
-          deleteKeyCode={isRunning ? null : ["Backspace", "Delete"]}
+          deleteKeyCode={locked ? null : ["Backspace", "Delete"]}
           minZoom={0.2}
           maxZoom={2}
           fitView
@@ -210,10 +210,10 @@ export default function WorkflowCanvas() {
           />
         </ReactFlow>
       )}
-      {selectedEdges.length > 0 && (
+      {!locked && selectedEdges.length > 0 && (
         <button
           type="button"
-          disabled={isRunning}
+          disabled={locked}
           onClick={() => void removeFromCanvas({ edges: selectedEdges })}
           className="absolute top-3 right-3 z-10 flex items-center gap-2 rounded-lg border border-red-400/50 bg-zinc-950 px-3 py-2 text-sm font-medium text-red-300 shadow-lg hover:bg-red-950 focus-visible:outline-2 focus-visible:outline-red-300 disabled:opacity-50"
         >

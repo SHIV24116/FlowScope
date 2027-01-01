@@ -1,10 +1,10 @@
-import { useWorkflowStore } from "@/store/workflow-store";
+import { useWorkflowStore, visibleWorkflow, visibleSnapshot } from "@/store/workflow-store";
 
 import { cn } from "@/lib/utils";
 
 export default function StatusBar() {
-  const workflow = useWorkflowStore((state) => state.workflow);
-  const snapshot = useWorkflowStore((state) => state.snapshot);
+  const workflow = useWorkflowStore(visibleWorkflow);
+  const snapshot = useWorkflowStore(visibleSnapshot);
   const isRunning = useWorkflowStore((state) => state.isRunning);
   const error = useWorkflowStore((state) => state.error);
 
