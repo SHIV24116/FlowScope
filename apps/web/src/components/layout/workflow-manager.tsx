@@ -30,7 +30,7 @@ export default function WorkflowManager() {
   }
 
   return (
-    <div className="flex min-w-0 items-center gap-2">
+    <div className="workflow-actions flex min-w-0 items-center gap-2">
       <select
         className="toolbar-action w-[clamp(155px,22vw,340px)] truncate"
         aria-label="Select workflow"
@@ -61,7 +61,7 @@ export default function WorkflowManager() {
         className="toolbar-action"
         disabled={isRunning}
         onClick={saveWorkflow}
-        title="Save workflow to this browser"
+        title="Save this workflow in this browser. Apply node edits with Save Changes first."
         aria-label="Save workflow"
       >
         {storageError ? (

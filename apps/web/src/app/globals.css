@@ -278,3 +278,224 @@ textarea.editor-input {
   outline: 2px solid #a78bfa;
   outline-offset: 2px;
 }
+
+/* Keep the graph usable when the inspector and library cannot fit side by side. */
+.workspace {
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+}
+.workspace button:focus-visible,
+.workspace summary:focus-visible {
+  outline: 2px solid #c4b5fd;
+  outline-offset: 2px;
+}
+.workspace button:disabled {
+  cursor: not-allowed;
+}
+.workspace .react-flow__minimap {
+  box-shadow: 0 8px 22px #0005;
+}
+.workspace .react-flow__controls {
+  box-shadow: 0 4px 20px #0004;
+}
+.workspace .inspector,
+.workspace .node-library {
+  scrollbar-gutter: stable;
+}
+.workspace footer {
+  font-variant-numeric: tabular-nums;
+}
+.workspace footer > div {
+  flex-shrink: 0;
+}
+.workspace .editor-section > summary {
+  font-weight: 600;
+}
+.workspace .editor-section pre {
+  max-height: 16rem;
+}
+.workspace .editor-field {
+  min-width: 0;
+}
+.workspace .editor-input {
+  min-width: 0;
+}
+.workspace fieldset {
+  min-width: 0;
+}
+.workspace dialog {
+  max-width: calc(100vw - 24px);
+}
+@media (max-width: 1100px) {
+  .workspace-header {
+    padding-inline: 12px;
+    gap: 8px;
+  }
+  .workspace-identity {
+    gap: 8px;
+  }
+  .workflow-actions select {
+    width: 180px;
+  }
+  .workspace .toolbar-action {
+    padding-inline: 8px;
+  }
+  .workspace .node-library {
+    width: 212px;
+    padding: 12px;
+  }
+  .workspace .inspector {
+    width: 290px;
+    padding: 14px;
+  }
+  .workspace .react-flow__minimap {
+    display: none;
+  }
+}
+@media (max-width: 959px) {
+  .workspace {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+  .workspace-header {
+    flex-wrap: wrap;
+    height: auto;
+    padding-block: 10px;
+  }
+  .workspace-identity {
+    display: contents;
+  }
+  .workspace-identity > svg {
+    display: none;
+  }
+  .workflow-actions {
+    width: 100%;
+    order: 3;
+  }
+  .workflow-actions select {
+    flex: 1;
+    min-width: 0;
+    width: 0;
+  }
+  .work-area {
+    flex-direction: column;
+  }
+  .work-area > section {
+    flex: none;
+    height: clamp(360px, 56dvh, 720px);
+  }
+  .workspace .node-library,
+  .workspace .run-list,
+  .workspace .inspector {
+    width: 100%;
+    border-inline: none;
+    border-block: 1px solid var(--border);
+    scrollbar-gutter: auto;
+  }
+  .node-library > p,
+  .node-library > div:first-child {
+    display: none;
+  }
+  .node-options,
+  .run-options {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-block: 4px;
+    flex: none;
+  }
+  .node-library [draggable],
+  .run-options > button {
+    flex: none;
+    width: auto;
+    margin: 0;
+    padding: 8px;
+  }
+  .node-library [draggable] p + p {
+    display: none;
+  }
+  .run-list > div:first-child {
+    padding: 10px 12px 0;
+  }
+  .run-list > button {
+    align-self: flex-end;
+    margin-block: 6px;
+  }
+  .workspace footer {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-inline: 12px;
+  }
+  .workspace footer > span {
+    width: 100%;
+    order: 3;
+  }
+  .workspace .inspector {
+    flex: 1;
+    overflow: visible;
+  }
+  .workspace-header dialog > div.grid-cols-4,
+  .workspace-header dialog summary {
+    font-size: 11px;
+    gap: 4px;
+    padding-inline: 0;
+    overflow-wrap: anywhere;
+  }
+  .workspace-header dialog {
+    padding: 12px;
+  }
+}
+@media (max-width: 520px) {
+  .brand > span {
+    display: none;
+  }
+  .run-actions {
+    margin-left: auto;
+  }
+  .workspace-identity > span.truncate {
+    max-width: 55vw;
+  }
+  .workflow-actions {
+    gap: 4px;
+  }
+  .workflow-actions button[aria-label="Save workflow"] {
+    font-size: 0;
+    gap: 0;
+  }
+  .workspace-header button {
+    font-size: 12px;
+  }
+  .run-actions > button {
+    padding-inline: 8px;
+  }
+  .workspace .editor-input {
+    font-size: 16px;
+  }
+}
+
+.workspace-header .edit-controls .toolbar-action {
+  padding: 9px;
+}
+.workspace-header .edit-controls .toolbar-action:disabled {
+  opacity: 0.45;
+}
+@media (max-width: 1100px) {
+  .workspace-identity .workflow-actions select {
+    min-width: 0;
+    flex-shrink: 1;
+  }
+  .workspace-identity .brand {
+    flex-shrink: 0;
+  }
+}
+@media (max-width: 520px) {
+  .workspace-header .run-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 5px;
+  }
+  .workspace-header .edit-controls .toolbar-action {
+    padding-inline: 7px;
+  }
+}

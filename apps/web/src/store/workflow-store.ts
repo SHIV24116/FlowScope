@@ -23,7 +23,18 @@ import { loadWorkflowLibrary, saveWorkflowLibrary } from "../lib/workflow-storag
 
 import { loadExecutions, saveExecutions, MAX_EXECUTIONS } from "../lib/execution-storage";
 
+interface Edit {
+  workflow: Workflow;
+  selectedNodeId: string | null;
+}
+
 interface WorkflowState {
+  past: Edit[];
+  future: Edit[];
+  restoreVersion: number;
+  undo: () => void;
+  redo: () => void;
+  moveNodes: (moves: { id: string; position: NodePosition }[]) => void;
   replay: (nodeId: string, config: MockRequestConfig) => Promise<void>;
   historyOpen: boolean;
   viewedRun: ExecutionSnapshot | null;
@@ -62,9 +73,44 @@ interface WorkflowState {
 }
 
 const example = structuredClone(completeWorkshopWorkflow);
-const resetView = { selectedNodeId: null, snapshot: null, error: null };
+const resetView = { selectedNodeId: null, snapshot: null, error: null, past: [], future: [] };
+const EDIT_LIMIT = 50;
+
+// Graph updates are immutable. Unchanged nodes can be shared between edits.
+function currentEdit({ workflow, selectedNodeId }: WorkflowState): Edit {
+  return { workflow, selectedNodeId };
+}
+
+function recordEdit(state: WorkflowState) {
+  return { past: [...state.past, currentEdit(state)].slice(-EDIT_LIMIT), future: [] };
+}
+
+function restoreEdit(
+  state: WorkflowState,
+  direction: "undo" | "redo",
+): Partial<WorkflowState> | WorkflowState {
+  const undo = direction === "undo";
+  const source = undo ? state.past : state.future;
+  const target = source.at(-1);
+  if (!target || state.historyOpen || state.isRunning || target.workflow.id !== state.workflow.id)
+    return state;
+  const reverse = [...(undo ? state.future : state.past), currentEdit(state)];
+  return {
+    ...target,
+    past: undo ? source.slice(0, -1) : reverse,
+    future: undo ? reverse : source.slice(0, -1),
+    restoreVersion: state.restoreVersion + 1,
+    snapshot: null,
+    error: null,
+  };
+}
 
 export const useWorkflowStore = create<WorkflowState>((set, get) => ({
+  past: [],
+  future: [],
+  restoreVersion: 0,
+  undo: () => set((state) => restoreEdit(state, "undo")),
+  redo: () => set((state) => restoreEdit(state, "redo")),
   replay: async (nodeId, config) => {
     const { viewedRun, isRunning } = get();
     if (!viewedRun || isRunning) return;
@@ -216,7 +262,13 @@ export const useWorkflowStore = create<WorkflowState>((set, get) => ({
   renameWorkflow: (name) => {
     const { workflow, isRunning, isHydrated } = get();
     if (get().historyOpen || !isHydrated || isRunning || !name.trim()) return;
-    set({ workflow: { ...workflow, name: name.trim() }, snapshot: null, error: null });
+    if (name.trim() === workflow.name) return;
+    set({
+      ...recordEdit(get()),
+      workflow: { ...workflow, name: name.trim() },
+      snapshot: null,
+      error: null,
+    });
   },
 
   deleteWorkflow: (id) => {
@@ -268,6 +320,7 @@ export const useWorkflowStore = create<WorkflowState>((set, get) => ({
     const newNode = createWorkflowNode(type, position);
 
     set({
+      ...recordEdit(get()),
       workflow: {
         ...workflow,
         nodes: [...workflow.nodes, newNode],
@@ -316,6 +369,7 @@ export const useWorkflowStore = create<WorkflowState>((set, get) => ({
 
     // Save the valid connection.
     set({
+      ...recordEdit(get()),
       workflow: {
         ...workflow,
         edges: [...workflow.edges, newEdge],
@@ -349,7 +403,13 @@ export const useWorkflowStore = create<WorkflowState>((set, get) => ({
         !removedNodes.has(edge.target),
     );
 
+    if (
+      remainingNodes.length === workflow.nodes.length &&
+      remainingEdges.length === workflow.edges.length
+    )
+      return;
     set({
+      ...recordEdit(get()),
       workflow: {
         ...workflow,
         nodes: remainingNodes,
@@ -368,7 +428,16 @@ export const useWorkflowStore = create<WorkflowState>((set, get) => ({
       return;
     }
 
+    const old = get().workflow.nodes.find((node) => node.id === updatedNode.id);
+    if (
+      !old ||
+      (old.label === updatedNode.label &&
+        old.type === updatedNode.type &&
+        JSON.stringify(old.config) === JSON.stringify(updatedNode.config))
+    )
+      return;
     set((state) => ({
+      ...recordEdit(state),
       workflow: {
         ...state.workflow,
 
@@ -387,16 +456,19 @@ export const useWorkflowStore = create<WorkflowState>((set, get) => ({
     }));
   },
 
-  updateNodePosition: (nodeId, position) => {
-    if (get().historyOpen || get().isRunning) return;
-    set(({ workflow }) => ({
-      workflow: {
-        ...workflow,
-        nodes: workflow.nodes.map((node) =>
-          node.id === nodeId ? { ...node, position: { ...position } } : node,
-        ),
-      },
-    }));
+  updateNodePosition: (id, position) => get().moveNodes([{ id, position }]),
+
+  moveNodes: (moves) => {
+    const state = get();
+    if (state.historyOpen || state.isRunning) return;
+    const positions = new Map(moves.map(({ id, position }) => [id, position]));
+    const nodes = state.workflow.nodes.map((node) => {
+      const next = positions.get(node.id);
+      if (!next || (next.x === node.position.x && next.y === node.position.y)) return node;
+      return { ...node, position: { ...next } };
+    });
+    if (nodes.every((node, i) => node === state.workflow.nodes[i])) return;
+    set({ ...recordEdit(state), workflow: { ...state.workflow, nodes }, error: null });
   },
 
   runWorkflow: async () => {

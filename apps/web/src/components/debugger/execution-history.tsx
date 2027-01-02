@@ -7,7 +7,7 @@ export default function ExecutionHistory() {
   const { executions, workflow, clearHistory, isRunning, historyLoaded } = useWorkflowStore();
   const runs = executions.filter((run) => run.workflowId === workflow.id);
   return (
-    <aside className="flex w-64 shrink-0 flex-col border-r border-border bg-surface">
+    <aside className="run-list flex w-64 shrink-0 flex-col border-r border-border bg-surface">
       <div className="p-4">
         <h2 className="flex items-center gap-2 text-sm font-semibold">
           <History size={17} className="text-violet-400" />
@@ -17,7 +17,7 @@ export default function ExecutionHistory() {
           Showing this workflow from the last {MAX_EXECUTIONS} runs in this browser.
         </p>
       </div>
-      <div className="flex-1 space-y-2 overflow-y-auto px-3 pb-3">
+      <div className="run-options flex-1 space-y-2 overflow-y-auto px-3 pb-3">
         {runs.map((run) => (
           <ExecutionCard key={run.id} run={run} />
         ))}

@@ -57,22 +57,22 @@ export default function NodeLibrary() {
     event.dataTransfer.effectAllowed = "copy";
   }
   return (
-    <aside className="w-60 shrink-0 overflow-y-auto border-r border-border bg-surface p-4">
-      <div className="mb-6 flex items-center gap-2">
+    <aside className="node-library w-60 shrink-0 overflow-y-auto border-r border-border bg-surface p-4">
+      <div className="mb-3 flex items-center gap-2">
         <Blocks size={17} className="text-muted" />
 
         <h2 className="text-sm font-semibold">Node Library</h2>
       </div>
 
       <p className="mb-5 text-xs leading-5 text-muted">
-        Drag a node onto the canvas to add it to your workflow.
+        Drag a node onto the canvas. Connect two nodes by selecting their ports.
       </p>
 
       <p className="mb-3 text-[11px] font-medium tracking-widest text-muted uppercase">
         Available nodes
       </p>
 
-      <div className="space-y-3">
+      <div className="node-options space-y-3">
         {nodeTypes.map((node) => {
           const Icon = node.icon;
 
@@ -81,7 +81,7 @@ export default function NodeLibrary() {
               key={node.type}
               draggable
               onDragStart={(event) => handleDragStart(event, node.type)}
-              className="flex cursor-grab items-center gap-3 rounded-xl border border-border bg-background p-3 select-none transition-all hover:border-primary/60 hover:bg-surface-hover active:cursor-grabbing"
+              className="flex cursor-grab items-center gap-3 rounded-xl border border-border bg-zinc-900/60 p-3 select-none transition-all hover:border-primary/60 hover:bg-surface-hover active:cursor-grabbing"
             >
               <div className={`rounded-lg p-2 ${node.background}`}>
                 <Icon size={18} className={node.color} />

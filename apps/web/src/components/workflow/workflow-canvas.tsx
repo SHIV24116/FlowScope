@@ -41,7 +41,7 @@ export default function WorkflowCanvas() {
 
   const deleteElements = useWorkflowStore((state) => state.deleteElements);
 
-  const updateNodePosition = useWorkflowStore((state) => state.updateNodePosition);
+  const moveNodes = useWorkflowStore((state) => state.moveNodes);
 
   const locked = useWorkflowStore((state) => state.isRunning || state.historyOpen);
 
@@ -70,6 +70,22 @@ export default function WorkflowCanvas() {
   // Manage visual edges.
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>(toFlowEdges(workflow.edges));
   const selectedEdges = edges.filter((edge) => edge.selected);
+
+  // Restore controlled React Flow data without resetting canvas zoom or pan.
+  useEffect(
+    () =>
+      useWorkflowStore.subscribe((next, prev) => {
+        if (next.restoreVersion === prev.restoreVersion) return;
+        setNodes(
+          toFlowNodes(next.workflow.nodes).map((node) => ({
+            ...node,
+            selected: node.id === next.selectedNodeId,
+          })),
+        );
+        setEdges(toFlowEdges(next.workflow.edges));
+      }),
+    [setNodes, setEdges],
+  );
 
   // Handle new connections.
   function handleConnect(connection: Connection) {
@@ -175,9 +191,8 @@ export default function WorkflowCanvas() {
           onNodeClick={(_, node) => selectNode(node.id)}
           onEdgeClick={() => selectNode(null)}
           onPaneClick={() => selectNode(null)}
-          onNodeDragStop={(_, node) => {
-            updateNodePosition(node.id, node.position);
-          }}
+          onNodeDragStop={(_, node, group) => moveNodes(group.length ? group : [node])}
+          onSelectionDragStop={(_, group) => moveNodes(group)}
           nodesDraggable={!locked}
           nodesConnectable={!locked}
           connectOnClick
