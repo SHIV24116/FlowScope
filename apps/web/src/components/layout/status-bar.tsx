@@ -11,15 +11,22 @@ export default function StatusBar() {
   const status = isRunning ? "RUNNING" : error ? "ERROR" : (snapshot?.execution.status ?? "READY");
 
   return (
-    <footer className="flex min-h-9 shrink-0 items-center justify-between gap-4 border-t border-border bg-surface px-5 py-2 text-xs">
+    <footer
+      aria-live="polite"
+      className="flex min-h-9 shrink-0 items-center justify-between gap-4 border-t border-border bg-surface px-5 py-2 text-xs"
+    >
       <div className="flex gap-4 text-muted">
-        <span>{workflow.nodes.length} nodes</span>
+        <span>
+          {workflow.nodes.length} {workflow.nodes.length === 1 ? "node" : "nodes"}
+        </span>
 
-        <span>{workflow.edges.length} edges</span>
+        <span>
+          {workflow.edges.length} {workflow.edges.length === 1 ? "edge" : "edges"}
+        </span>
       </div>
 
       {error && (
-        <span className="truncate text-failure" title={error}>
+        <span className="break-words text-red-300" title={error}>
           {error}
         </span>
       )}
@@ -29,7 +36,7 @@ export default function StatusBar() {
 
         <span
           className={cn(
-            "font-medium",
+            "rounded-md bg-white/5 px-2 py-1 text-[11px] font-semibold tracking-wide",
             status === "READY" && "text-muted",
             status === "RUNNING" && "text-running",
             status === "SUCCESS" && "text-success",

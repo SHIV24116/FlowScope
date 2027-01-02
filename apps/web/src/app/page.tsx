@@ -44,7 +44,7 @@ export default function Home() {
       </main>
     );
   return (
-    <main className="flex h-dvh min-w-[960px] flex-col overflow-hidden bg-background text-foreground">
+    <main className="workspace flex h-dvh flex-col overflow-hidden bg-background text-foreground">
       <Toolbar />
       {historyError && (
         <p role="alert" className="bg-amber-950 px-5 py-2 text-sm text-amber-100">
@@ -57,7 +57,7 @@ export default function Home() {
         </p>
       )}
 
-      <div className="flex min-h-0 flex-1">
+      <div className="work-area flex min-h-0 flex-1">
         {historyOpen ? <ExecutionHistory /> : <NodeLibrary />}
 
         <ReactFlowProvider key={historyOpen ? "history-" + viewedId : workflowId}>
